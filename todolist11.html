@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a href="#" class="navbar-brand">ToDo List</a>
+        </div>
+    </nav>
+
+    <!-- Form -->
+    <section class="mt-5 container-fluid">
+        <div class="row">
+            <div class="col-6 m-auto">
+
+                <div class="card mb-3">
+                    <div class="card-body">
+
+                        <form id="form-ele">
+
+                            <div class="mb-2">
+                                <input type="text" id="item-ele" class="form-control" placeholder="Enter Item Name">
+                            </div>
+
+                            <div class="mb-2">
+                                <input type="submit" id="btn-ele" value="Add Item" class="btn btn-dark">
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Todo List -->
+    <section class="container-fluid">
+        <div class="row">
+            <div class="col-6 m-auto">
+
+                <div class="card">
+                    <div class="card-body">
+
+                        <ul class="list-group" id="display-data">
+
+                        </ul>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+
+        // Get Elements
+        let formEle = document.getElementById("form-ele");
+        let itemEle = document.getElementById("item-ele");
+        let btnEle = document.getElementById("btn-ele");
+
+        // Array
+        let items = [];
+
+        // Edit Variables
+        let isEdit = false;
+        let editId = null;
+
+
+        // Add / Update Item
+        formEle.addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            let item = itemEle.value.trim().toUpperCase();
+
+            if (item === "") {
+                alert("Please Enter Item Name");
+                return;
+            }
+
+            if (isEdit == false) {
+
+                let newItem = {
+                    id: items.length + 1,
+                    itemName: item
+                };
+
+                items.push(newItem);
+
+            }
+            else {
+
+                let selectedItem = items.find(function (item) {
+                    return item.id == editId;
+                });
+
+                selectedItem.itemName = item;
+
+                isEdit = false;
+                editId = null;
+
+                btnEle.value = "Add Item";
+            }
+
+            displayItems(items);
+
+            itemEle.value = "";
+
+        });
+
+
+        // Display Items
+        function displayItems(arr) {
+
+            if (arr.length == 0) {
+
+                document.getElementById("display-data").innerHTML =
+                    "Your Bag 👜 Is Empty";
+
+                return;
+            }
+
+            let eachItem = "";
+
+            for (let item of arr) {
+
+                eachItem += `
+
+                <li class="list-group-item mb-2 list-group-item-dark">
+
+                    <span class="fw-bold">${item.itemName}</span>
+
+                    <i class="bi bi-pencil-square text-primary float-end"
+                        onclick="editItem(${item.id})">
+                    </i>
+
+                    <i class="bi bi-x-circle text-danger me-3 float-end"
+                        onclick="deleteItem(${item.id})">
+                    </i>
+
+                </li>
+
+                `;
+            }
+
+            document.getElementById("display-data").innerHTML = eachItem;
+
+        }
+
+
+        // Edit Item
+        function editItem(id) {
+
+            let selectedItem = items.find(function (item) {
+                return item.id == id;
+            });
+
+            itemEle.value = selectedItem.itemName;
+
+            isEdit = true;
+
+            editId = id;
+
+            btnEle.value = "Update Item";
+
+        }
+
+
+        // Delete Item
+        function deleteItem(id) {
+
+            let selectedItem = items.find(function (item) {
+                return item.id == id;
+            });
+
+            let index = items.indexOf(selectedItem);
+
+            items.splice(index, 1);
+
+            displayItems(items);
+
+        }
+
+
+        // Initial Display
+        displayItems(items);
+
+    </script>
+
+</body>
+
+</html>
